@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdminEmail() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'nskskkskssd@gmail.com';
+    }
+
+    function isValidAdminCollection(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.path is string && data.path.size() >= 1 && data.path.size() <= 200 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.category in ['CONTENT', 'USERS', 'SYSTEM', 'MODERATION'];
+    }
+
+    function isValidAdminLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.action in ['CREATE', 'UPDATE', 'DELETE'] &&
+             data.collectionPath is string && data.collectionPath.size() >= 1 && data.collectionPath.size() <= 200 &&
+             data.documentId is string && data.documentId.size() >= 1 && data.documentId.size() <= 128 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300;
+    }
+
+    match /admin_collections/{collectionId} {
+      allow get: if isAdminEmail() &&
+                    isValidId(collectionId) &&
+                    existing().userId == request.auth.uid;
+
+      allow list: if isAdminEmail() &&
+                     existing().userId == request.auth.uid;
+
+      allow create: if isAdminEmail() &&
+                       isValidId(collectionId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'path', 'label', 'category', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'path', 'label', 'category', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidAdminCollection(incoming());
+
+      allow update: if isAdminEmail() &&
+                       isValidId(collectionId) &&
+                       isValidAdminCollection(incoming()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['path', 'label', 'category', 'updatedAt']);
+
+      allow delete: if isAdminEmail() &&
+                       isValidId(collectionId) &&
+                       existing().userId == request.auth.uid;
+    }
+
+    match /admin_logs/{logId} {
+      allow get: if isAdminEmail() &&
+                    isValidId(logId) &&
+                    existing().userId == request.auth.uid;
+
+      allow list: if isAdminEmail() &&
+                     existing().userId == request.auth.uid;
+
+      allow create: if isAdminEmail() &&
+                       isValidId(logId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'action', 'collectionPath', 'documentId', 'summary', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'action', 'collectionPath', 'documentId', 'summary', 'createdAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidAdminLog(incoming());
+
+      allow update: if false;
+
+      allow delete: if isAdminEmail() &&
+                       isValidId(logId) &&
+                       existing().userId == request.auth.uid;
+    }
+  }
+}

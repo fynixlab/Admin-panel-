@@ -1,0 +1,6 @@
+{
+  "name": "Admin Panel",
+  "description": "Android admin panel connected to Firebase Firestore with Google Sign-In restricted to authorized admin access.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

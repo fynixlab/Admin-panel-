@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "AdminCollection": {
+      "title": "AdminCollection",
+      "description": "A bookmarked Firestore collection path in the connected user app database managed by the admin.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated admin Firebase UID."
+        },
+        "path": {
+          "type": "string",
+          "description": "Target Firestore collection path (e.g., users, notices, duas)."
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable display name for the collection."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["CONTENT", "USERS", "SYSTEM", "MODERATION"],
+          "description": "Organizational category for the collection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "path", "label", "category", "createdAt", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable audit trail entry for admin mutations against the target user app database.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated admin Firebase UID."
+        },
+        "action": {
+          "type": "string",
+          "enum": ["CREATE", "UPDATE", "DELETE"],
+          "description": "Type of database mutation performed."
+        },
+        "collectionPath": {
+          "type": "string",
+          "description": "Target Firestore collection path."
+        },
+        "documentId": {
+          "type": "string",
+          "description": "Target Firestore document ID."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short summary of the change."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Audit event timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "action", "collectionPath", "documentId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admin_collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/AdminCollection" },
+      "description": "Bookmarked target collection paths for the admin console."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Admin audit trail logs."
+    }
+  }
+}

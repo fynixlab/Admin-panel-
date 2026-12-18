@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Admin Panel</string>
+    <string name="user_app_firestore_database_id" translatable="false">ai-studio-android-8412bd32-1bf0-4fc6-ae3c-924308c7b943</string>
+    <string name="firebase_project_id" translatable="false">gen-lang-client-0385093572</string>
+    <string name="admin_email" translatable="false">nskskkskssd@gmail.com</string>
+</resources>
